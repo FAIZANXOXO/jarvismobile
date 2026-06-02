@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S — Just A Rather Very Intelligent System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,200;0,400;1,200&display=swap');
+
+  :root {
+    --blue: #00d4ff;
+    --blue-dim: #007a99;
+    --blue-dark: #003344;
+    --gold: #ffc94a;
+    --red: #ff4444;
+    --bg: #010b14;
+    --panel: rgba(0,30,50,0.85);
+    --glow: 0 0 20px #00d4ff88, 0 0 60px #00d4ff33;
+    --glow-gold: 0 0 20px #ffc94a88;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Exo 2', sans-serif;
+    color: var(--blue);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridMove 20s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(40px); }
+  }
+
+  /* Scanlines */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 900px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* TOP HEADER */
+  header {
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .header-line {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 10px;
+    font-weight: 200;
+    letter-spacing: 6px;
+    color: var(--blue-dim);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: var(--blue);
+    text-shadow: var(--glow);
+    animation: titlePulse 4s ease-in-out infinite;
+  }
+
+  @keyframes titlePulse {
+    0%, 100% { text-shadow: 0 0 20px #00d4ff88, 0 0 60px #00d4ff33; }
+    50% { text-shadow: 0 0 40px #00d4ffcc, 0 0 100px #00d4ff66; }
+  }
+
+  /* ARC REACTOR CORE */
+  .arc-reactor {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .arc-reactor .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid var(--blue);
+  }
+
+  .ring-1 {
+    width: 200px; height: 200px;
+    border-color: rgba(0,212,255,0.15);
+    animation: rotate 20s linear infinite;
+  }
+  .ring-2 {
+    width: 170px; height: 170px;
+    border-color: rgba(0,212,255,0.25);
+    animation: rotate 15s linear infinite reverse;
+  }
+  .ring-3 {
+    width: 140px; height: 140px;
+    border-style: dashed;
+    border-color: rgba(0,212,255,0.3);
+    animation: rotate 10s linear infinite;
+  }
+  .ring-4 {
+    width: 110px; height: 110px;
+    border-color: rgba(0,212,255,0.5);
+    animation: rotate 6s linear infinite reverse;
+  }
+
+  /* Tick marks on ring-1 */
+  .ring-1::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: 50%;
+    width: 3px; height: 8px;
+    background: var(--blue);
+    transform: translateX(-50%);
+    box-shadow: var(--glow);
+  }
+
+  .core {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #00d4ff 0%, #003344 60%, #010b14 100%);
+    box-shadow: 0 0 30px #00d4ff, 0 0 60px #00d4ff88, 0 0 100px #00d4ff44, inset 0 0 20px rgba(0,0,0,0.5);
+    animation: corePulse 2s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .arc-reactor:hover .core {
+    box-shadow: 0 0 50px #00d4ff, 0 0 100px #00d4ffaa, 0 0 150px #00d4ff66;
+  }
+
+  .core.listening {
+    background: radial-gradient(circle, #ff4444 0%, #440000 60%, #010b14 100%);
+    box-shadow: 0 0 30px #ff4444, 0 0 60px #ff444488, 0 0 100px #ff444444;
+    animation: coreListen 0.5s ease-in-out infinite;
+  }
+
+  .core.speaking {
+    background: radial-gradient(circle, #ffc94a 0%, #443300 60%, #010b14 100%);
+    box-shadow: 0 0 30px #ffc94a, 0 0 60px #ffc94a88, 0 0 100px #ffc94a44;
+    animation: coreSpeak 0.3s ease-in-out infinite;
+  }
+
+  @keyframes corePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  @keyframes coreListen {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  @keyframes coreSpeak {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.1); }
+    50% { transform: scale(0.95); }
+    75% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .core-icon {
+    font-size: 28px;
+    filter: drop-shadow(0 0 6px #00d4ff);
+  }
+
+  /* STATUS DISPLAY */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--blue-dim);
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 8px var(--blue);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  .status-dot.active { background: var(--red); box-shadow: 0 0 8px var(--red); animation: blink 0.5s ease-in-out infinite; }
+  .status-dot.speaking { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* WAVEFORM */
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 40px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .waveform.active { opacity: 1; }
+
+  .wave-bar {
+    width: 3px;
+    background: var(--blue);
+    border-radius: 2px;
+    box-shadow: 0 0 6px var(--blue);
+    animation: wave 0.8s ease-in-out infinite;
+  }
+
+  .wave-bar:nth-child(1) { animation-delay: 0s; }
+  .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+  .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+  .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+  .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+  .wave-bar:nth-child(6) { animation-delay: 0.3s; }
+  .wave-bar:nth-child(7) { animation-delay: 0.2s; }
+  .wave-bar:nth-child(8) { animation-delay: 0.1s; }
+  .wave-bar:nth-child(9) { animation-delay: 0s; }
+
+  @keyframes wave {
+    0%, 100% { height: 4px; }
+    50% { height: 36px; }
+  }
+
+  /* CHAT DISPLAY */
+  .chat-panel {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 4px;
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0,212,255,0.05), inset 0 0 30px rgba(0,0,0,0.5);
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: rgba(0,212,255,0.05);
+    border-bottom: 1px solid rgba(0,212,255,0.1);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--blue-dim);
+  }
+
+  .chat-body {
+    height: 220px;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--blue-dim) transparent;
+  }
+
+  .chat-body::-webkit-scrollbar { width: 3px; }
+  .chat-body::-webkit-scrollbar-track { background: transparent; }
+  .chat-body::-webkit-scrollbar-thumb { background: var(--blue-dim); border-radius: 2px; }
+
+  .msg {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: var(--blue-dim);
+  }
+
+  .msg.user .msg-label { color: var(--gold); text-align: right; }
+
+  .msg-text {
+    font-size: 14px;
+    font-weight: 200;
+    line-height: 1.6;
+    color: #cce8f0;
+    padding: 8px 12px;
+    background: rgba(0,212,255,0.05);
+    border-left: 2px solid var(--blue);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .msg.user .msg-text {
+    border-left: none;
+    border-right: 2px solid var(--gold);
+    text-align: right;
+    border-radius: 4px 0 0 4px;
+    color: #fff8e8;
+    background: rgba(255,201,74,0.05);
+  }
+
+  /* INPUT */
+  .input-area {
+    width: 100%;
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .input-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  .input-wrap::before {
+    content: '>';
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    color: var(--blue-dim);
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 4px;
+    color: var(--blue);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 14px;
+    font-weight: 200;
+    padding: 14px 14px 14px 32px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    backdrop-filter: blur(10px);
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 20px rgba(0,212,255,0.2);
+  }
+
+  input[type="text"]::placeholder {
+    color: var(--blue-dim);
+    font-style: italic;
+  }
+
+  .btn {
+    background: transparent;
+    border: 1px solid rgba(0,212,255,0.4);
+    border-radius: 4px;
+    color: var(--blue);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 0 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+  }
+
+  .btn:hover {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--blue);
+    box-shadow: var(--glow);
+  }
+
+  .btn.mic-btn {
+    font-size: 18px;
+    padding: 0 16px;
+    letter-spacing: 0;
+  }
+
+  .btn.mic-btn.active {
+    background: rgba(255,68,68,0.1);
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 0 20px rgba(255,68,68,0.3);
+  }
+
+  /* QUICK COMMANDS */
+  .quick-panel {
+    width: 100%;
+  }
+
+  .quick-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--blue-dim);
+    margin-bottom: 10px;
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+  }
+
+  .quick-btn {
+    background: rgba(0,30,50,0.7);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 4px;
+    color: var(--blue-dim);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    backdrop-filter: blur(5px);
+  }
+
+  .quick-btn:hover {
+    border-color: rgba(0,212,255,0.4);
+    color: var(--blue);
+    background: rgba(0,212,255,0.07);
+  }
+
+  .quick-btn span { font-size: 14px; }
+
+  /* STATS ROW */
+  .stats-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .stat-box {
+    background: var(--panel);
+    border: 1px solid rgba(0,212,255,0.1);
+    border-radius: 4px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--blue);
+    text-shadow: 0 0 10px var(--blue);
+  }
+
+  .stat-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--blue-dim);
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* CENTER LAYOUT */
+  .main-row {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .reactor-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .tap-hint {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--blue-dim);
+    text-transform: uppercase;
+    font-family: 'Orbitron', sans-serif;
+    animation: fadePulse 3s ease-in-out infinite;
+  }
+
+  @keyframes fadePulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* CORNER DECORATIONS */
+  .corner-tl, .corner-tr, .corner-bl, .corner-br {
+    position: fixed;
+    width: 60px; height: 60px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.4;
+  }
+
+  .corner-tl { top: 16px; left: 16px; border-top: 1px solid var(--blue); border-left: 1px solid var(--blue); }
+  .corner-tr { top: 16px; right: 16px; border-top: 1px solid var(--blue); border-right: 1px solid var(--blue); }
+  .corner-bl { bottom: 16px; left: 16px; border-bottom: 1px solid var(--blue); border-left: 1px solid var(--blue); }
+  .corner-br { bottom: 16px; right: 16px; border-bottom: 1px solid var(--blue); border-right: 1px solid var(--blue); }
+
+  /* FOOTER */
+  footer {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: rgba(0,212,255,0.2);
+    text-transform: uppercase;
+    padding-bottom: 20px;
+  }
+
+  /* Voice note */
+  .voice-note {
+    font-size: 11px;
+    color: var(--gold);
+    text-align: center;
+    font-style: italic;
+    opacity: 0.7;
+    letter-spacing: 1px;
+  }
+
+  @media (max-width: 500px) {
+    .quick-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-row { grid-template-columns: repeat(3, 1fr); }
+    h1 { letter-spacing: 4px; }
+    .arc-reactor { width: 160px; height: 160px; }
+    .ring-1 { width: 160px; height: 160px; }
+    .ring-2 { width: 136px; height: 136px; }
+    .ring-3 { width: 112px; height: 112px; }
+    .ring-4 { width: 88px; height: 88px; }
+    .core { width: 65px; height: 65px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="corner-tl"></div>
+<div class="corner-tr"></div>
+<div class="corner-bl"></div>
+<div class="corner-br"></div>
+
+<div class="container">
+
+  <header>
+    <div class="header-line">Stark Industries — AI Interface v7.2</div>
+    <h1>J.A.R.V.I.S</h1>
+    <div class="header-line" style="margin-top:4px">Just A Rather Very Intelligent System</div>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-val" id="cmdCount">0</div>
+      <div class="stat-label">Commands</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="timeDisplay">--:--</div>
+      <div class="stat-label">Local Time</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="statusText">IDLE</div>
+      <div class="stat-label">Status</div>
+    </div>
+  </div>
+
+  <!-- Main row -->
+  <div class="main-row">
+    <div class="reactor-area">
+      <div class="arc-reactor" id="arcReactor" onclick="toggleListening()">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+        <div class="ring ring-4"></div>
+        <div class="core" id="core">
+          <div class="core-icon">⚡</div>
+        </div>
+      </div>
+      <div class="tap-hint" id="tapHint">Tap to activate</div>
+      <div class="status-bar">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusLabel">STANDBY</span>
+      </div>
+    </div>
+
+    <div style="flex:1; min-width:260px; display:flex; flex-direction:column; gap:12px;">
+      <!-- Waveform -->
+      <div class="waveform" id="waveform">
+        <div class="wave-bar" style="height:8px"></div>
+        <div class="wave-bar" style="height:14px"></div>
+        <div class="wave-bar" style="height:22px"></div>
+        <div class="wave-bar" style="height:30px"></div>
+        <div class="wave-bar" style="height:36px"></div>
+        <div class="wave-bar" style="height:30px"></div>
+        <div class="wave-bar" style="height:22px"></div>
+        <div class="wave-bar" style="height:14px"></div>
+        <div class="wave-bar" style="height:8px"></div>
+      </div>
+
+      <!-- Chat -->
+      <div class="chat-panel">
+        <div class="chat-header">
+          <span>COMM CHANNEL — ENCRYPTED</span>
+          <span id="chatTime">00:00:00</span>
+        </div>
+        <div class="chat-body" id="chatBody">
+          <div class="msg jarvis">
+            <div class="msg-label">J.A.R.V.I.S</div>
+            <div class="msg-text">Good day. All systems are online. I am ready to assist you, sir. You may speak a command or type below. Try saying <em>"open YouTube"</em> or <em>"what time is it"</em>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <div class="input-wrap">
+      <input type="text" id="userInput" placeholder="Type a command, sir..." onkeydown="handleKey(event)">
+    </div>
+    <button class="btn mic-btn" id="micBtn" onclick="toggleListening()" title="Voice Input">🎤</button>
+    <button class="btn" onclick="sendCommand()">SEND</button>
+  </div>
+
+  <div class="voice-note" id="voiceNote">⚠ Click the mic or reactor to speak. Voice features require browser permission.</div>
+
+  <!-- Quick Commands -->
+  <div class="quick-panel">
+    <div class="quick-title">// Quick Commands</div>
+    <div class="quick-grid" id="quickGrid">
+      <button class="quick-btn" onclick="runQuick('open YouTube')"><span>▶</span> YouTube</button>
+      <button class="quick-btn" onclick="runQuick('open Google')"><span>🔍</span> Google</button>
+      <button class="quick-btn" onclick="runQuick('open WhatsApp')"><span>💬</span> WhatsApp</button>
+      <button class="quick-btn" onclick="runQuick('open Instagram')"><span>📸</span> Instagram</button>
+      <button class="quick-btn" onclick="runQuick('open Facebook')"><span>👤</span> Facebook</button>
+      <button class="quick-btn" onclick="runQuick('open Twitter')"><span>🐦</span> Twitter/X</button>
+      <button class="quick-btn" onclick="runQuick('open Gmail')"><span>📧</span> Gmail</button>
+      <button class="quick-btn" onclick="runQuick('open Netflix')"><span>🎬</span> Netflix</button>
+      <button class="quick-btn" onclick="runQuick('what time is it')"><span>🕐</span> Time</button>
+      <button class="quick-btn" onclick="runQuick('open Google Maps')"><span>🗺</span> Maps</button>
+      <button class="quick-btn" onclick="runQuick('open Spotify')"><span>🎵</span> Spotify</button>
+      <button class="quick-btn" onclick="runQuick('tell me a joke')"><span>😄</span> Joke</button>
+    </div>
+  </div>
+
+  <footer>// J.A.R.V.I.S AI — Faizan Edition — v7.2.1 //</footer>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────
+let isListening = false;
+let isSpeaking = false;
+let cmdCount = 0;
+let recognition = null;
+let synth = window.speechSynthesis;
+let jarvisVoice = null;
+let currentUtterance = null;
+
+// ─── APPS DICTIONARY ─────────────────────────────────────────
+const apps = {
+  'youtube': 'https://www.youtube.com',
+  'google': 'https://www.google.com',
+  'whatsapp': 'https://web.whatsapp.com',
+  'instagram': 'https://www.instagram.com',
+  'facebook': 'https://www.facebook.com',
+  'twitter': 'https://www.twitter.com',
+  'x': 'https://www.x.com',
+  'gmail': 'https://mail.google.com',
+  'netflix': 'https://www.netflix.com',
+  'spotify': 'https://open.spotify.com',
+  'maps': 'https://maps.google.com',
+  'google maps': 'https://maps.google.com',
+  'amazon': 'https://www.amazon.com',
+  'reddit': 'https://www.reddit.com',
+  'github': 'https://www.github.com',
+  'linkedin': 'https://www.linkedin.com',
+  'tiktok': 'https://www.tiktok.com',
+  'snapchat': 'https://www.snapchat.com',
+  'discord': 'https://discord.com',
+  'calculator': 'https://www.google.com/search?q=calculator',
+  'weather': 'https://www.google.com/search?q=weather+today',
+  'news': 'https://news.google.com',
+  'translate': 'https://translate.google.com',
+  'drive': 'https://drive.google.com',
+  'google drive': 'https://drive.google.com',
+  'docs': 'https://docs.google.com',
+  'sheets': 'https://sheets.google.com',
+  'slides': 'https://slides.google.com',
+  'twitch': 'https://www.twitch.tv',
+  'ebay': 'https://www.ebay.com',
+  'pinterest': 'https://www.pinterest.com',
+  'claude': 'https://claude.ai',
+  'chatgpt': 'https://chat.openai.com',
+};
+
+const jokes = [
+  "Why don't scientists trust atoms? Because they make up everything.",
+  "I told my computer I needed a break. Now it won't stop sending me Kit-Kat ads.",
+  "Why do programmers prefer dark mode? Because light attracts bugs.",
+  "I asked my AI assistant to tell me a joke. It said, 'Error 404: Humor not found.' Classic.",
+  "Why was the robot so bad at football? Because it kept kicking the bucket.",
+];
+
+// ─── CLOCK ───────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('timeDisplay').textContent = h + ':' + m;
+  document.getElementById('chatTime').textContent = h + ':' + m + ':' + s;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── VOICE SETUP ─────────────────────────────────────────────
+function loadVoices() {
+  const voices = synth.getVoices();
+  // Prefer deep male voices for Jarvis feel
+  const preferred = ['Google UK English Male', 'Microsoft George', 'Alex', 'Daniel', 'Aaron'];
+  for (let p of preferred) {
+    jarvisVoice = voices.find(v => v.name === p);
+    if (jarvisVoice) break;
+  }
+  // Fallback: any en-GB male or English male
+  if (!jarvisVoice) jarvisVoice = voices.find(v => v.lang === 'en-GB' && v.name.toLowerCase().includes('male'));
+  if (!jarvisVoice) jarvisVoice = voices.find(v => v.lang.startsWith('en'));
+}
+
+if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speak(text) {
+  if (synth.speaking) synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if (jarvisVoice) u.voice = jarvisVoice;
+  u.pitch = 0.7;   // Lower pitch = deeper
+  u.rate = 0.88;   // Slightly slower
+  u.volume = 1;
+  isSpeaking = true;
+  setStatus('SPEAKING', 'speaking');
+  u.onend = () => { isSpeaking = false; setStatus('STANDBY', 'idle'); };
+  u.onerror = () => { isSpeaking = false; setStatus('STANDBY', 'idle'); };
+  synth.speak(u);
+}
+
+// ─── SPEECH RECOGNITION ──────────────────────────────────────
+function setupRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById('voiceNote').textContent = '⚠ Your browser does not support voice recognition. Please use Chrome.';
+    return false;
+  }
+  recognition = new SR();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.lang = 'en-US';
+
+  recognition.onstart = () => {
+    isListening = true;
+    setStatus('LISTENING', 'active');
+    document.getElementById('waveform').classList.add('active');
+    document.getElementById('micBtn').classList.add('active');
+    document.getElementById('tapHint').textContent = 'Listening...';
+    document.getElementById('voiceNote').textContent = '🎤 Speak now, sir...';
+  };
+
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    document.getElementById('userInput').value = transcript;
+    stopListening();
+    processCommand(transcript);
+  };
+
+  recognition.onerror = (e) => {
+    stopListening();
+    if (e.error !== 'no-speech') addMsg('jarvis', 'Voice recognition error: ' + e.error + '. Please try again or type your command.');
+  };
+
+  recognition.onend = () => { stopListening(); };
+  return true;
+}
+
+function toggleListening() {
+  if (isListening) { stopListening(); return; }
+  if (!recognition && !setupRecognition()) return;
+  try { recognition.start(); } catch(e) { setupRecognition(); try { recognition.start(); } catch(e2) {} }
+}
+
+function stopListening() {
+  isListening = false;
+  document.getElementById('waveform').classList.remove('active');
+  document.getElementById('micBtn').classList.remove('active');
+  document.getElementById('tapHint').textContent = 'Tap to activate';
+  document.getElementById('voiceNote').textContent = '⚠ Click the mic or reactor to speak. Voice features require browser permission.';
+  if (!isSpeaking) setStatus('STANDBY', 'idle');
+  try { if (recognition) recognition.stop(); } catch(e) {}
+}
+
+// ─── STATUS ──────────────────────────────────────────────────
+function setStatus(label, mode) {
+  document.getElementById('statusLabel').textContent = label;
+  document.getElementById('statusText').textContent = label;
+  const dot = document.getElementById('statusDot');
+  const core = document.getElementById('core');
+  dot.className = 'status-dot';
+  core.className = 'core';
+  if (mode === 'active') { dot.classList.add('active'); core.classList.add('listening'); }
+  else if (mode === 'speaking') { dot.classList.add('speaking'); core.classList.add('speaking'); }
+}
+
+// ─── MESSAGES ────────────────────────────────────────────────
+function addMsg(who, text) {
+  const body = document.getElementById('chatBody');
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.innerHTML = `<div class="msg-label">${who === 'user' ? 'YOU' : 'J.A.R.V.I.S'}</div><div class="msg-text">${text}</div>`;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+}
+
+// ─── COMMAND PROCESSOR ───────────────────────────────────────
+function processCommand(cmd) {
+  cmd = cmd.trim();
+  if (!cmd) return;
+  cmdCount++;
+  document.getElementById('cmdCount').textContent = cmdCount;
+  addMsg('user', cmd);
+  const lower = cmd.toLowerCase();
+
+  // Open app
+  const openMatch = lower.match(/^(?:open|launch|go to|show me|start)\s+(.+)/i);
+  if (openMatch) {
+    const appName = openMatch[1].trim().replace(/^the\s+/, '');
+    handleOpenApp(appName);
+    return;
+  }
+
+  // Search Google
+  const searchMatch = lower.match(/^(?:search|google|find|look up)\s+(.+)/i);
+  if (searchMatch) {
+    const query = searchMatch[1];
+    const url = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+    window.location.href = url;
+    const reply = `Searching Google for "${query}", sir.`;
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // YouTube search
+  const ytMatch = lower.match(/^(?:play|search youtube for|youtube)\s+(.+)/i);
+  if (ytMatch) {
+    const query = ytMatch[1];
+    const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
+    window.location.href = url;
+    const reply = `Playing "${query}" on YouTube now, sir.`;
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // Time
+  if (lower.includes('time') && (lower.includes('what') || lower.includes('current') || lower.includes("what's"))) {
+    const now = new Date();
+    const reply = `The current time is ${now.toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit'})}, sir.`;
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // Date
+  if (lower.includes('date') || lower.includes('today') || lower.includes('day')) {
+    const now = new Date();
+    const reply = `Today is ${now.toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'})}, sir.`;
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // Joke
+  if (lower.includes('joke') || lower.includes('funny') || lower.includes('laugh')) {
+    const joke = jokes[Math.floor(Math.random() * jokes.length)];
+    addMsg('jarvis', joke); speak(joke); return;
+  }
+
+  // Battery
+  if (lower.includes('battery')) {
+    if (navigator.getBattery) {
+      navigator.getBattery().then(b => {
+        const pct = Math.round(b.level * 100);
+        const charging = b.charging ? ', and it is currently charging' : '';
+        const reply = `Your battery level is at ${pct}%${charging}, sir.`;
+        addMsg('jarvis', reply); speak(reply);
+      });
+    } else {
+      const reply = `Battery access is not available in this browser, sir.`;
+      addMsg('jarvis', reply); speak(reply);
+    }
+    return;
+  }
+
+  // Weather
+  if (lower.includes('weather')) {
+    window.location.href = 'https://www.google.com/search?q=weather+today';
+    const reply = `Opening weather information for you, sir.`;
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // News
+  if (lower.includes('news') || lower.includes('headlines')) {
+    window.location.href = 'https://news.google.com';
+    const reply = `Opening the latest news for you, sir.`;
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // Hello / hi
+  if (lower.match(/^(hi|hello|hey|good morning|good evening|good afternoon|greetings)/)) {
+    const greets = [
+      'Good day to you, sir. How may I assist you?',
+      'Hello, sir. All systems are operational. What do you need?',
+      'Greetings, sir. I am at your service.',
+    ];
+    const reply = greets[Math.floor(Math.random() * greets.length)];
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // Who are you
+  if (lower.includes('who are you') || lower.includes('what are you')) {
+    const reply = `I am J.A.R.V.I.S — Just A Rather Very Intelligent System. I am your personal AI assistant, sir. I can open apps, search the web, tell you the time, and much more.`;
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // Thank you
+  if (lower.includes('thank')) {
+    const reply = `Always a pleasure, sir. Is there anything else you require?`;
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // Goodbye / bye
+  if (lower.match(/^(bye|goodbye|shut down|exit|close)/)) {
+    const reply = `Goodbye, sir. Stay safe. J.A.R.V.I.S going offline.`;
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // Calculator
+  if (lower.includes('calculat') || lower.includes('compute') || lower.includes('math')) {
+    const mathExpr = lower.replace(/calculate|compute|what is|equals|math/g, '').trim();
+    try {
+      const result = Function('"use strict"; return (' + mathExpr + ')')();
+      if (!isNaN(result)) {
+        const reply = `The result is ${result}, sir.`;
+        addMsg('jarvis', reply); speak(reply); return;
+      }
+    } catch(e) {}
+    window.location.href = 'https://www.google.com/search?q=calculator';
+    const reply = `Opening the calculator for you, sir.`;
+    addMsg('jarvis', reply); speak(reply); return;
+  }
+
+  // Fallback: try app dictionary
+  for (let app in apps) {
+    if (lower.includes(app)) {
+      window.location.href = apps[app];
+      const reply = `Opening ${app.charAt(0).toUpperCase() + app.slice(1)}, sir.`;
+      addMsg('jarvis', reply); speak(reply); return;
+    }
+  }
+
+  // AI fallback via Anthropic API
+  callClaudeAPI(cmd);
+}
+
+async function callClaudeAPI(cmd) {
+  const thinking = `Accessing AI core for: "${cmd}"... Please stand by, sir.`;
+  addMsg('jarvis', thinking);
+  setStatus('PROCESSING', 'speaking');
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are J.A.R.V.I.S, the AI assistant from Iron Man. You speak exactly like Jarvis: formal, polite, precise, slightly British, always address the user as "sir". Keep responses concise (2-3 sentences max). Never break character.`,
+        messages: [{ role: 'user', content: cmd }]
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.content?.[0]?.text || 'I apologize, sir. I was unable to process that request.';
+
+    // Remove the "thinking" message and add real reply
+    const chatBody = document.getElementById('chatBody');
+    const msgs = chatBody.querySelectorAll('.msg.jarvis');
+    msgs[msgs.length - 1].remove();
+    addMsg('jarvis', reply);
+    speak(reply);
+  } catch (e) {
+    const chatBody = document.getElementById('chatBody');
+    const msgs = chatBody.querySelectorAll('.msg.jarvis');
+    msgs[msgs.length - 1].remove();
+    const fallback = `I couldn't process that via AI core, sir. Could you try rephrasing, or use the quick commands below?`;
+    addMsg('jarvis', fallback);
+    speak(fallback);
+  }
+  setStatus('STANDBY', 'idle');
+}
+
+function handleOpenApp(appName) {
+  const lower = appName.toLowerCase();
+  // Check exact or partial match
+  for (let app in apps) {
+    if (lower === app || lower.includes(app) || app.includes(lower)) {
+      window.location.href = apps[app];
+      const displayName = app.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+      const reply = `Opening ${displayName} for you now, sir.`;
+      addMsg('jarvis', reply); speak(reply); return;
+    }
+  }
+  // Search Google for unknown app
+  window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(appName);
+  const reply = `I couldn't find "${appName}" directly, sir. I've searched Google for it instead.`;
+  addMsg('jarvis', reply); speak(reply);
+}
+
+// ─── UI HANDLERS ─────────────────────────────────────────────
+function sendCommand() {
+  const input = document.getElementById('userInput');
+  const val = input.value.trim();
+  if (!val) return;
+  input.value = '';
+  processCommand(val);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter') sendCommand();
+}
+
+function runQuick(cmd) {
+  document.getElementById('userInput').value = cmd;
+  processCommand(cmd);
+  document.getElementById('userInput').value = '';
+}
+
+// ─── STARTUP ─────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  setupRecognition();
+  setTimeout(() => {
+    speak("J.A.R.V.I.S online. Good day, sir. All systems are operational. Awaiting your command.");
+  }, 800);
+});
+</script>
+</body>
+</html>
